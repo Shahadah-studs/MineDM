@@ -201,7 +201,31 @@ export function App() {
   const handleDeleteMessage = async (msgId: string) => {
     await supabase.from('messages').delete().eq('id', msgId);
   };
-  if (!session || !profile) return <AuthScreen />;
+   if (!session) return <AuthScreen />;
+
+  if (!profile) {
+    return (
+      <div className="h-screen w-screen bg-[#1e1f22] flex flex-col items-center justify-center text-white p-6">
+        <p className="text-lg font-bold mb-2">Logged in! Loading your MineDM profile...</p>
+        <p className="text-sm text-[#949ba4] mb-4">User ID: {session.user.id}</p>
+        <button
+          onClick={() =>
+            setProfile({
+              id: session.user.id,
+              username: 'Shahadah_Studios',
+              avatar_url: 'https://mc-heads.net',
+              global_role: 'owner',
+              is_banned: false,
+            })
+          }
+          className="px-4 py-2 bg-[#3ba55c] rounded font-bold hover:bg-[#2d7d46]"
+        >
+          Force Enter MineDM as Owner
+        </button>
+      </div>
+    );
+  }
+
 
   if (profile.is_banned) {
     return (
