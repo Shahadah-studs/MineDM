@@ -64,7 +64,8 @@ export const AuthScreen: React.FC = () => {
               <input
                 type="text"
                 required
-                placeholder="e.g. Shahadah_Studios"
+             placeholder="Enter your Minecraft username"
+
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 className="w-full bg-[#1e1f22] text-white p-2.5 rounded border border-black/30 focus:outline-none focus:border-[#3ba55c]"
