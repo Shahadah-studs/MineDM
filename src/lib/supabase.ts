@@ -21,6 +21,8 @@ export interface Server {
   name: string;
   icon_url?: string;
   owner_id: string;
+  invite_code?: string;
+  is_public?: boolean;
   is_banned: boolean;
   ban_reason?: string;
 }
@@ -30,6 +32,8 @@ export interface Channel {
   server_id: string | null;
   name: string;
   type: 'text' | 'voice' | 'dm';
+  dm_user1?: string | null;
+  dm_user2?: string | null;
 }
 
 export interface Message {
