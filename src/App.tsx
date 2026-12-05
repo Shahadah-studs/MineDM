@@ -2,6 +2,8 @@ import React, { useEffect, useState, useRef } from 'react';
 import { supabase, Profile, Server, Channel, Message } from './lib/supabase';
 import { AuthScreen } from './components/AuthScreen';
 import { OwnerAdminPanel } from './components/OwnerAdminPanel';
+import { UserProfileModal } from './components/UserProfileModal';
+
 import {
   Hash,
   Volume2,
@@ -30,6 +32,8 @@ export function App() {
   const [members, setMembers] = useState<Profile[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const [showStaffPanel, setShowStaffPanel] = useState(false);
+ const [viewedProfile, setViewedProfile] = useState<Profile | null>(null);
+
   const [inVoiceChannel, setInVoiceChannel] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -363,6 +367,23 @@ export function App() {
 
         <div className="h-[52px] bg-[#232428] px-2 flex items-center justify-between">
           <div className="flex items-center gap-2 overflow-hidden">
+            <button
+  onClick={() => setViewedProfile(profile)}
+  title="View Profile & Change PFP"
+  className="flex items-center gap-2 overflow-hidden hover:bg-[#35373c] p-1 rounded text-left flex-1 min-w-0"
+>
+  <img src={profile.avatar_url} alt={profile.username} className="w-8 h-8 rounded shrink-0" />
+  <div className="min-w-0 flex-1">
+    <div className="text-[11px] font-bold text-white flex items-center gap-1 truncate">
+      <span className="truncate">{profile.username}</span>
+      {profile.global_role === 'owner' && <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+      {profile.global_role === 'admin' && <Shield className="w-3.5 h-3.5 text-red-400 shrink-0" />}
+      {profile.global_role === 'moderator' && <Shield className="w-3.5 h-3.5 text-blue-400 shrink-0" />}
+    </div>
+    <div className="text-[10px] text-[#949ba4] uppercase">{profile.global_role} • Profile</div>
+  </div>
+</button>
+
             <img src={profile.avatar_url} alt={profile.username} className="w-8 h-8 rounded" />
             <div className="truncate">
               <div className="text-xs font-bold text-white flex items-center gap-1 truncate">
@@ -528,6 +549,20 @@ export function App() {
       </div>
 
       {showStaffPanel && <OwnerAdminPanel currentUser={profile} onClose={() => setShowStaffPanel(false)} />}
+   {viewedProfile && (
+  <UserProfileModal
+    targetProfile={viewedProfile}
+    currentUser={profile}
+    onUpdateOwnProfile={(updated) => {
+      setProfile(updated);
+      setViewedProfile(updated);
+      loadAllUsers();
+    }}
+    onReportUser={(userId, username) => handleReport('user', userId, username)}
+    onClose={() => setViewedProfile(null)}
+  />
+)}
+
     </div>
   );
 }
