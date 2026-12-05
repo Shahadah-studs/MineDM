@@ -5,7 +5,7 @@ import { OwnerAdminPanel } from './components/OwnerAdminPanel';
 import { UserProfileModal } from './components/UserProfileModal';
 import { Explore } from './components/Explore';
 import { DMs } from './components/dms';
-
+import { InviteModal } from './components/InviteModal';
 import {
   Hash,
   Volume2,
@@ -57,19 +57,28 @@ export function App() {
   const loadProfile = async (userId: string) => {
     const { data } = await supabase.from('profiles').select('*').eq('id', userId).single();
     if (data) setProfile(data);
-    loadServers();
+    loadServers(userId);
     loadAllUsers();
   };
 
-  const loadServers = async () => {
-    const { data } = await supabase.from('servers').select('*').eq('is_banned', false);
-    if (data) {
-      setServers(data);
-      if (data.length > 0) {
-        selectServer(data[0]);
-      } else {
-        selectServer(null);
-      }
+  const loadServers = async (userId?: string) => {
+    const uid = userId || session?.user?.id;
+    if (!uid) return;
+
+    const { data } = await supabase
+      .from('server_members')
+      .select('servers(*)')
+      .eq('user_id', uid);
+
+    const joined = (data || [])
+      .map((row: any) => row.servers)
+      .filter((s: Server | null) => s && !s.is_banned);
+
+    setServers(joined);
+    if (joined.length > 0) {
+      selectServer(joined[0]);
+    } else {
+      selectServer(null);
     }
   };
 
@@ -81,9 +90,10 @@ export function App() {
   const selectServer = async (server: Server | null) => {
     setActiveServer(server);
     if (!server) {
-      const { data } = await supabase.from('channels').select('*').is('server_id', null);
+      const { data } = await supabase.from('channels').select('*').is('server_id', null).neq('type', 'dm');
       setChannels(data || []);
       if (data && data.length > 0) selectChannel(data[0]);
+      else setActiveChannel(null);
       return;
     }
 
@@ -155,13 +165,23 @@ export function App() {
     const name = prompt('Enter Minecraft Server Name (e.g., Hypixel Guild, SMP Survival):');
     if (!name?.trim()) return;
 
+    const isPublic = confirm(
+      'Click OK for a PUBLIC server (shown in Explore), or Cancel for a PRIVATE server (Invite Link only).'
+    );
+
     const { data: newSrv, error } = await supabase
       .from('servers')
-      .insert({ name: name.trim(), owner_id: profile.id })
+      .insert({ name: name.trim(), owner_id: profile.id, is_public: isPublic })
       .select()
       .single();
 
     if (error || !newSrv) return alert(error?.message);
+
+    await supabase.from('server_members').insert({
+      server_id: newSrv.id,
+      user_id: profile.id,
+      role: 'owner',
+    });
 
     await supabase.from('channels').insert([
       { server_id: newSrv.id, name: 'general', type: 'text' },
@@ -169,7 +189,7 @@ export function App() {
       { server_id: newSrv.id, name: 'Minecraft Voice', type: 'voice' },
     ]);
 
-    loadServers();
+    loadServers(profile.id);
     selectServer(newSrv);
   };
 
@@ -247,7 +267,7 @@ export function App() {
       <div className="w-[72px] bg-[#1e1f22] py-3 flex flex-col items-center gap-2 shrink-0">
         <button
           onClick={() => selectServer(null)}
-          title="Direct Messages & Lobby"
+          title="Global Lobby"
           className={`w-12 h-12 rounded-2xl hover:rounded-xl transition-all flex items-center justify-center ${
             !activeServer
               ? 'bg-[#3ba55c] text-white rounded-xl'
@@ -299,7 +319,7 @@ export function App() {
       <div className="w-60 bg-[#2b2d31] flex flex-col shrink-0">
         <div className="h-12 px-4 border-b border-[#1e1f22] flex items-center justify-between shadow-sm">
           <span className="font-bold text-white truncate">
-            {activeServer ? activeServer.name : 'Direct Messages'}
+            {activeServer ? activeServer.name : 'Global Lobby'}
           </span>
           {activeServer && (
             <div className="flex items-center gap-1">
@@ -493,7 +513,7 @@ export function App() {
         )}
       </div>
 
-      {/* 4. MEMBERS SIDEBAR (CLICKABLE TO VIEW USER PROFILE) */}
+      {/* 4. MEMBERS SIDEBAR */}
       <div className="w-60 bg-[#2b2d31] p-3 hidden lg:flex flex-col border-l border-[#1e1f22] overflow-y-auto">
         <div className="text-xs font-bold uppercase text-[#949ba4] mb-2 px-2 flex items-center gap-1">
           <Users className="w-3.5 h-3.5" /> Players — {members.length}
@@ -534,7 +554,7 @@ export function App() {
         </div>
       </div>
 
-      {/* MODALS */}
+      {/* MODALS & FLOATING HUBS */}
       {showStaffPanel && <OwnerAdminPanel currentUser={profile} onClose={() => setShowStaffPanel(false)} />}
       {viewedProfile && (
         <UserProfileModal
@@ -549,10 +569,22 @@ export function App() {
           onClose={() => setViewedProfile(null)}
         />
       )}
-    <Explore onSelectServer={(srv) => selectServer(srv)} /><DMs currentUser={profile} />
-
+      <Explore
+        onSelectServer={(srv) => {
+          loadServers(profile.id);
+          selectServer(srv);
+        }}
+      />
+      <DMs currentUser={profile} />
+      <InviteModal
+        currentUser={profile}
+        activeServer={activeServer}
+        onJoinedServer={(srv) => {
+          loadServers(profile.id);
+          selectServer(srv);
+        }}
+      />
     </div>
- 
   );
 }
 
