@@ -3,15 +3,24 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+    width: 100vw;
+    overflow: hidden;
+  }
+
   body {
-    @apply bg-[#313338] text-[#dbdee1] antialiased selection:bg-[#5865f2] selection:text-white overflow-hidden;
+    @apply bg-[#313338] text-[#dbdee1] antialiased selection:bg-[#5865f2] selection:text-white;
     font-family: 'gg sans', 'Noto Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   }
 }
 
+/* Custom Discord-style Scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: #2b2d31;
@@ -22,4 +31,86 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #111214;
+}
+
+/* =========================================================
+   MOBILE & TABLET RESPONSIVE FIXES (NO OVERLAP)
+   ========================================================= */
+@media (max-width: 768px) {
+  /* 1. Give the top bar room so floating Explore/DMs/Invite buttons never overlap */
+  .h-screen.w-screen.flex {
+    padding-top: 44px;
+  }
+
+  /* 2. Reposition floating Explore, DMs, and Invite buttons cleanly into a non-overlapping top strip */
+  button.fixed.top-2.-translate-x-\[170px\] {
+    top: 6px !important;
+    left: 8px !important;
+    transform: none !important;
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+  }
+
+  button.fixed.top-2.translate-x-\[10px\] {
+    top: 6px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+  }
+
+  button.fixed.top-2.right-44 {
+    top: 6px !important;
+    right: 8px !important;
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+  }
+
+  /* 3. Slim down the Server Rail & Channel Sidebar so Chat has full readable space */
+  .w-\[72px\] {
+    width: 52px !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+
+  .w-\[72px\] button {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  .w-60 {
+    width: 145px !important;
+  }
+
+  /* 4. Compact bottom-left profile bar on narrow screens */
+  .h-\[52px\] {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+
+  .h-\[52px\] .p-1\.5 {
+    padding: 3px !important;
+  }
+
+  /* 5. Prevent iOS Safari auto-zoom when tapping chat or modal inputs */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* 6. Stack DMs & Staff modals vertically on mobile instead of squishing side-by-side */
+  .max-w-5xl.h-\[82vh\],
+  .max-w-5xl.h-\[85vh\] {
+    flex-direction: column !important;
+    height: 90dvh !important;
+  }
+
+  .max-w-5xl .w-64,
+  .max-w-5xl .w-60 {
+    width: 100% !important;
+    max-height: 170px !important;
+    border-right: none !important;
+    border-bottom: 1px solid #1e1f22 !important;
+  }
 }
