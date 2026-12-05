@@ -3,7 +3,6 @@ import { supabase, Profile, Server, Channel, Message } from './lib/supabase';
 import { AuthScreen } from './components/AuthScreen';
 import { OwnerAdminPanel } from './components/OwnerAdminPanel';
 import { UserProfileModal } from './components/UserProfileModal';
-
 import {
   Hash,
   Volume2,
@@ -32,8 +31,7 @@ export function App() {
   const [members, setMembers] = useState<Profile[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const [showStaffPanel, setShowStaffPanel] = useState(false);
- const [viewedProfile, setViewedProfile] = useState<Profile | null>(null);
-
+  const [viewedProfile, setViewedProfile] = useState<Profile | null>(null);
   const [inVoiceChannel, setInVoiceChannel] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -91,7 +89,6 @@ export function App() {
     if (data && data.length > 0) selectChannel(data[0]);
     else setActiveChannel(null);
   };
-
   const selectChannel = async (channel: Channel) => {
     if (channel.type === 'voice') {
       setInVoiceChannel(channel.name);
@@ -205,31 +202,21 @@ export function App() {
   const handleDeleteMessage = async (msgId: string) => {
     await supabase.from('messages').delete().eq('id', msgId);
   };
-   if (!session) return <AuthScreen />;
+  if (!session) return <AuthScreen />;
 
   if (!profile) {
     return (
       <div className="h-screen w-screen bg-[#1e1f22] flex flex-col items-center justify-center text-white p-6">
-        <p className="text-lg font-bold mb-2">Logged in! Loading your MineDM profile...</p>
-        <p className="text-sm text-[#949ba4] mb-4">User ID: {session.user.id}</p>
+        <p className="text-lg font-bold mb-2">Loading your MineDM profile...</p>
         <button
-          onClick={() =>
-            setProfile({
-              id: session.user.id,
-              username: 'Shahadah_Studios',
-              avatar_url: 'https://mc-heads.net',
-              global_role: 'owner',
-              is_banned: false,
-            })
-          }
+          onClick={() => loadProfile(session.user.id)}
           className="px-4 py-2 bg-[#3ba55c] rounded font-bold hover:bg-[#2d7d46]"
         >
-          Force Enter MineDM as Owner
+          Retry Loading Profile
         </button>
       </div>
     );
   }
-
 
   if (profile.is_banned) {
     return (
@@ -253,7 +240,7 @@ export function App() {
 
   return (
     <div className="h-screen w-screen flex overflow-hidden select-none">
-      {/* SERVER RAIL */}
+      {/* 1. SERVER RAIL */}
       <div className="w-[72px] bg-[#1e1f22] py-3 flex flex-col items-center gap-2 shrink-0">
         <button
           onClick={() => selectServer(null)}
@@ -305,7 +292,7 @@ export function App() {
         )}
       </div>
 
-      {/* CHANNEL SIDEBAR */}
+      {/* 2. CHANNEL SIDEBAR */}
       <div className="w-60 bg-[#2b2d31] flex flex-col shrink-0">
         <div className="h-12 px-4 border-b border-[#1e1f22] flex items-center justify-between shadow-sm">
           <span className="font-bold text-white truncate">
@@ -365,38 +352,26 @@ export function App() {
           </div>
         )}
 
-        <div className="h-[52px] bg-[#232428] px-2 flex items-center justify-between">
-          <div className="flex items-center gap-2 overflow-hidden">
-            <button
-  onClick={() => setViewedProfile(profile)}
-  title="View Profile & Change PFP"
-  className="flex items-center gap-2 overflow-hidden hover:bg-[#35373c] p-1 rounded text-left flex-1 min-w-0"
->
-  <img src={profile.avatar_url} alt={profile.username} className="w-8 h-8 rounded shrink-0" />
-  <div className="min-w-0 flex-1">
-    <div className="text-[11px] font-bold text-white flex items-center gap-1 truncate">
-      <span className="truncate">{profile.username}</span>
-      {profile.global_role === 'owner' && <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
-      {profile.global_role === 'admin' && <Shield className="w-3.5 h-3.5 text-red-400 shrink-0" />}
-      {profile.global_role === 'moderator' && <Shield className="w-3.5 h-3.5 text-blue-400 shrink-0" />}
-    </div>
-    <div className="text-[10px] text-[#949ba4] uppercase">{profile.global_role} • Profile</div>
-  </div>
-</button>
-
-            <img src={profile.avatar_url} alt={profile.username} className="w-8 h-8 rounded" />
-            <div className="truncate">
-              <div className="text-xs font-bold text-white flex items-center gap-1 truncate">
-                {profile.username}
+        {/* CLICKABLE OWN PROFILE FOOTER */}
+        <div className="h-[52px] bg-[#232428] px-2 flex items-center justify-between gap-1">
+          <button
+            onClick={() => setViewedProfile(profile)}
+            title="View Profile & Change PFP"
+            className="flex items-center gap-2 overflow-hidden hover:bg-[#35373c] p-1 rounded text-left flex-1 min-w-0"
+          >
+            <img src={profile.avatar_url} alt={profile.username} className="w-8 h-8 rounded shrink-0" />
+            <div className="min-w-0 flex-1">
+              <div className="text-[11px] font-bold text-white flex items-center gap-1 truncate">
+                <span className="truncate">{profile.username}</span>
                 {profile.global_role === 'owner' && <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
                 {profile.global_role === 'admin' && <Shield className="w-3.5 h-3.5 text-red-400 shrink-0" />}
                 {profile.global_role === 'moderator' && <Shield className="w-3.5 h-3.5 text-blue-400 shrink-0" />}
               </div>
-              <div className="text-[10px] text-[#949ba4] uppercase">{profile.global_role}</div>
+              <div className="text-[10px] text-[#949ba4] uppercase">{profile.global_role} • Profile</div>
             </div>
-          </div>
+          </button>
 
-          <div className="flex items-center gap-1 text-[#b5bac1]">
+          <div className="flex items-center gap-0.5 text-[#b5bac1] shrink-0">
             <button className="p-1.5 hover:bg-[#35373c] rounded">
               <Mic className="w-4 h-4" />
             </button>
@@ -413,7 +388,7 @@ export function App() {
           </div>
         </div>
       </div>
-      {/* MAIN CHAT AREA */}
+      {/* 3. MAIN CHAT AREA */}
       <div className="flex-1 bg-[#313338] flex flex-col min-w-0">
         <div className="h-12 px-4 border-b border-[#1e1f22] flex items-center justify-between shadow-sm">
           <div className="flex items-center gap-2">
@@ -436,13 +411,17 @@ export function App() {
             return (
               <div key={msg.id} className="group flex items-start gap-3 hover:bg-[#2e3035] -mx-4 px-4 py-1">
                 <img
+                  onClick={() => sender && setViewedProfile(sender)}
                   src={sender?.avatar_url || 'https://mc-heads.net'}
                   alt="avatar"
-                  className="w-10 h-10 rounded mt-0.5"
+                  className="w-10 h-10 rounded mt-0.5 cursor-pointer hover:opacity-80"
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-white hover:underline cursor-pointer">
+                    <span
+                      onClick={() => sender && setViewedProfile(sender)}
+                      className="font-semibold text-white hover:underline cursor-pointer"
+                    >
                       {sender?.username || 'Unknown Player'}
                     </span>
                     {sender?.global_role === 'owner' && (
@@ -511,7 +490,7 @@ export function App() {
         )}
       </div>
 
-      {/* MEMBERS SIDEBAR */}
+      {/* 4. MEMBERS SIDEBAR (CLICKABLE TO VIEW USER PROFILE) */}
       <div className="w-60 bg-[#2b2d31] p-3 hidden lg:flex flex-col border-l border-[#1e1f22] overflow-y-auto">
         <div className="text-xs font-bold uppercase text-[#949ba4] mb-2 px-2 flex items-center gap-1">
           <Users className="w-3.5 h-3.5" /> Players — {members.length}
@@ -520,7 +499,8 @@ export function App() {
           {members.map((m) => (
             <div
               key={m.id}
-              className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-[#35373c] group"
+              onClick={() => setViewedProfile(m)}
+              className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-[#35373c] group cursor-pointer"
             >
               <div className="flex items-center gap-2.5 truncate">
                 <img src={m.avatar_url} alt={m.username} className="w-8 h-8 rounded" />
@@ -536,7 +516,10 @@ export function App() {
               </div>
               {m.id !== profile.id && (
                 <button
-                  onClick={() => handleReport('user', m.id, m.username)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleReport('user', m.id, m.username);
+                  }}
                   title="Report Player"
                   className="opacity-0 group-hover:opacity-100 text-[#949ba4] hover:text-[#f23f43]"
                 >
@@ -548,21 +531,21 @@ export function App() {
         </div>
       </div>
 
+      {/* MODALS */}
       {showStaffPanel && <OwnerAdminPanel currentUser={profile} onClose={() => setShowStaffPanel(false)} />}
-   {viewedProfile && (
-  <UserProfileModal
-    targetProfile={viewedProfile}
-    currentUser={profile}
-    onUpdateOwnProfile={(updated) => {
-      setProfile(updated);
-      setViewedProfile(updated);
-      loadAllUsers();
-    }}
-    onReportUser={(userId, username) => handleReport('user', userId, username)}
-    onClose={() => setViewedProfile(null)}
-  />
-)}
-
+      {viewedProfile && (
+        <UserProfileModal
+          targetProfile={viewedProfile}
+          currentUser={profile}
+          onUpdateOwnProfile={(updated) => {
+            setProfile(updated);
+            setViewedProfile(updated);
+            loadAllUsers();
+          }}
+          onReportUser={(userId, username) => handleReport('user', userId, username)}
+          onClose={() => setViewedProfile(null)}
+        />
+      )}
     </div>
   );
 }
