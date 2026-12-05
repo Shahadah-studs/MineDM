@@ -3,6 +3,9 @@ import { supabase, Profile, Server, Channel, Message } from './lib/supabase';
 import { AuthScreen } from './components/AuthScreen';
 import { OwnerAdminPanel } from './components/OwnerAdminPanel';
 import { UserProfileModal } from './components/UserProfileModal';
+import { Explore } from './components/Explore';
+import { DMs } from './components/dms';
+
 import {
   Hash,
   Volume2,
@@ -546,7 +549,10 @@ export function App() {
           onClose={() => setViewedProfile(null)}
         />
       )}
+    <Explore onSelectServer={(srv) => selectServer(srv)} /><DMs currentUser={profile} />
+
     </div>
+ 
   );
 }
 
