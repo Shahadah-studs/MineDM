@@ -466,3 +466,32 @@ button.fixed.top-2.translate-x-\[10px\] {
     font-size: 10px !important;
   }
 }
+@media (max-width: 768px) {
+  .w-\[72px\] {
+    width: 38px !important;
+  }
+
+  .w-60 {
+    width: 82px !important;
+  }
+
+  .flex-1.bg-\[\#313338\],
+  .flex-1.bg-\[\#313338\] .flex-1.min-w-0 {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .flex-1.bg-\[\#313338\] p,
+  .flex-1.bg-\[\#313338\] p.break-words {
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    word-wrap: break-word !important;
+    white-space: normal !important;
+    width: 100% !important;
+  }
+
+  .flex-1.bg-\[\#313338\] .flex.items-center.gap-2 {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+}
