@@ -237,3 +237,56 @@ img[src*="neo-bot.svg"] {
   border-radius: 4px !important;
   box-shadow: 4px 4px 0px #111214 !important;
 }
+
+
+/* 1. Move "Invite / Join" next to "Direct Messages (/dms)" in the top center bar */
+button.fixed.top-2.right-44 {
+  right: auto !important;
+  left: calc(50% + 95px) !important;
+  top: 8px !important;
+}
+
+button.fixed.top-2.translate-x-\[10px\] {
+  left: calc(50% - 85px) !important;
+  transform: none !important;
+  top: 8px !important;
+}
+
+/* 2. Move "Ask Neo", "Crafting Guide", and "Themes" inside the Chat Area (left of the 240px Members Sidebar) */
+@media (min-width: 1024px) {
+  button.fixed.bottom-16.right-4 {
+    right: 256px !important;
+    bottom: 74px !important;
+  }
+
+  button.fixed.bottom-4.right-28 {
+    right: 356px !important;
+    bottom: 74px !important;
+  }
+
+  button.fixed.bottom-4.right-4 {
+    right: 256px !important;
+    bottom: 114px !important;
+  }
+}
+
+/* 3. Keep mobile top bar aligned cleanly too */
+@media (max-width: 768px) {
+  button.fixed.top-2.translate-x-\[10px\] {
+    top: 5px !important;
+    left: 52px !important;
+  }
+
+  button.fixed.top-2.right-44 {
+    top: 5px !important;
+    left: 158px !important;
+  }
+
+  button.fixed.bottom-16.right-4 {
+    top: 5px !important;
+    bottom: auto !important;
+    right: 142px !important;
+    padding: 4px 8px !important;
+    font-size: 10px !important;
+  }
+}
