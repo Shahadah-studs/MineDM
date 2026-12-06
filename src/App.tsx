@@ -1,3 +1,5 @@
+import { LandingPage } from './components/LandingPage';
+
 import React, { useEffect, useState, useRef } from 'react';
 import { supabase, Profile, Server, Channel, Message } from './lib/supabase';
 import { AuthScreen } from './components/AuthScreen';
@@ -33,6 +35,8 @@ const REACTION_EMOJIS = ['💎', '⚔️', '🧨', '❤️', '👍'];
 
 export function App() {
   const [session, setSession] = useState<any>(null);
+  const [showAuth, setShowAuth] = useState(false);
+
   const [profile, setProfile] = useState<Profile | null>(null);
   const [servers, setServers] = useState<Server[]>([]);
   const [activeServer, setActiveServer] = useState<Server | null>(null);
@@ -315,7 +319,10 @@ export function App() {
     if (st === 'offline') return 'bg-[#80848e]';
     return 'bg-[#23a55a]';
   };
-  if (!session) return <AuthScreen />;
+  if (!session) {
+  return showAuth ? <AuthScreen /> : <LandingPage onEnterApp={() => setShowAuth(true)} />;
+}
+
 
   if (!profile) {
     return (
