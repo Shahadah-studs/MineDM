@@ -30,9 +30,7 @@
 - **Moderation** — reports, account suspension, server banning, role management, and staff controls
 - **Responsive interface** — dedicated layouts for channel, chat, and member views
 
-## 🖼️ Screenshots
 
-> Add screenshots of your app to `public/screenshots/` and update this section to showcase the Global Lobby, server channels, DMs, and staff panel.
 
 ## 🧱 Tech Stack
 
