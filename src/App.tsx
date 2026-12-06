@@ -12,6 +12,7 @@ import { ServerActionsMenu, StatusPickerButton } from './components/ChatControls
 import { censorProfanity } from './lib/filterwords';
 import { ThemeSwitcher } from './components/ThemeSwitcher';
 import { CraftingWiki } from './components/CraftingWiki';
+import { NotificationsInbox } from './components/NotificationsInbox';
 
 import {
   Hash,
@@ -814,7 +815,9 @@ export function App() {
           selectServer(srv);
         }}
       />
-    <ThemeSwitcher /><CraftingWiki /><NeoBot username={profile.username} />
+    <ThemeSwitcher /><CraftingWiki />
+      <NeoBot username={profile.username} />
+<NotificationsInbox currentUser={profile} />
 
 
     </div>
