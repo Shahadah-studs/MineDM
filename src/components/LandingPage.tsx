@@ -7,22 +7,22 @@ interface Props {
 
 export const LandingPage: React.FC<Props> = ({ onEnterApp }) => {
   return (
-    <div className="min-h-screen w-screen bg-[#1e1f22] text-white overflow-y-auto select-none flex flex-col">
+    <div className="h-screen w-screen bg-[#1e1f22] text-white overflow-y-auto overflow-x-hidden select-none flex flex-col">
       {/* TOP NAVBAR */}
-      <header className="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+      <header className="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
           <img
             src="./favicon.svg"
             alt="MineDM Logo"
-            className="w-10 h-10 rounded-xl shadow-lg bg-[#2b2d31] p-1"
+            className="w-10 h-10 rounded-lg shadow-lg bg-[#2b2d31] p-1 pixel-art"
           />
           <span className="font-extrabold text-xl tracking-tight text-white">MineDM</span>
         </div>
 
         <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-[#dbdee1]">
           <a href="#features" className="hover:text-white transition">Features</a>
+          <a href="#neo" className="hover:text-white transition">Meet Neo</a>
           <a href="#safety" className="hover:text-white transition">Safety</a>
-          <a href="#community" className="hover:text-white transition">Servers</a>
         </nav>
 
         <button
@@ -33,19 +33,17 @@ export const LandingPage: React.FC<Props> = ({ onEnterApp }) => {
         </button>
       </header>
 
-      {/* HERO SECTION (DISCORD-STYLE) */}
-      <main className="flex-1 flex flex-col items-center justify-center text-center px-6 py-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(#3ba55c22_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
-
+      {/* HERO SECTION */}
+      <main className="flex-1 flex flex-col items-center justify-center text-center px-6 py-10 relative">
         <div className="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
           <img
             src="./favicon.svg"
             alt="MineDM Icon"
-            className="w-24 h-24 rounded-3xl shadow-2xl mb-6 border-2 border-[#3ba55c]/40 bg-[#2b2d31] p-2"
+            className="w-24 h-24 rounded-2xl shadow-2xl mb-6 border-2 border-[#3ba55c]/50 bg-[#2b2d31] p-2 pixel-art"
           />
 
           <div className="inline-flex items-center gap-2 bg-[#3ba55c]/15 border border-[#3ba55c]/40 text-[#4ade80] text-xs font-extrabold uppercase tracking-wider px-3.5 py-1.5 rounded-full mb-5">
-            <Sparkles className="w-3.5 h-3.5" /> Built for Minecraft Players & SMPs
+            <Sparkles className="w-3.5 h-3.5" /> Built for Minecraft Players &amp; SMPs
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white uppercase leading-tight mb-5">
@@ -71,10 +69,38 @@ export const LandingPage: React.FC<Props> = ({ onEnterApp }) => {
               Create an Account
             </button>
           </div>
+
+          {/* NEO MASCOT BOT SPOTLIGHT */}
+          <div
+            id="neo"
+            className="mt-12 bg-[#2b2d31] border-2 border-[#3ba55c]/60 rounded-2xl p-5 max-w-lg w-full mx-auto flex items-center gap-4 text-left shadow-xl"
+          >
+            <div className="w-16 h-16 bg-[#1e1f22] border border-[#3ba55c]/40 rounded-lg p-2 flex items-center justify-center shrink-0">
+              <img
+                src="./neo-bot.svg"
+                alt="Neo Mascot Bot"
+                className="w-12 h-12 pixel-art"
+              />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-extrabold uppercase text-[#4ade80]">Meet Neo</span>
+                <span className="text-[10px] bg-[#5865f2] text-white font-bold px-1.5 py-0.5 rounded">
+                  MASCOT BOT
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-[#dbdee1] mt-1 leading-relaxed">
+                "Hey crafter! I'm Neo, MineDM's official pixel bot. I help keep chats safe, guide new players, and watch over your SMP servers!"
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* FEATURE CARDS */}
-        <section id="features" className="relative z-10 w-full max-w-5xl mx-auto mt-20 grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+        <section
+          id="features"
+          className="relative z-10 w-full max-w-5xl mx-auto mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 text-left"
+        >
           <div className="bg-[#2b2d31] border border-[#1e1f22] p-6 rounded-2xl shadow-xl">
             <div className="w-12 h-12 rounded-xl bg-[#5865f2]/20 text-[#5865f2] flex items-center justify-center mb-4">
               <MessageSquare className="w-6 h-6" />
@@ -108,7 +134,7 @@ export const LandingPage: React.FC<Props> = ({ onEnterApp }) => {
       </main>
 
       {/* FOOTER */}
-      <footer className="border-t border-[#2b2d31] py-6 px-6 text-center text-xs text-[#949ba4]">
+      <footer className="border-t border-[#2b2d31] py-6 px-6 text-center text-xs text-[#949ba4] shrink-0">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-bold text-white">
             <Users className="w-4 h-4 text-[#3ba55c]" /> MineDM • Shahadah Studios Elite
