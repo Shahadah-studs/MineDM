@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { supabase, Profile, Channel, Message } from '../lib/supabase';
 import { MessageCircle, Send, X, Users, Crown, Shield, Pickaxe } from 'lucide-react';
+import { censorProfanity } from '../lib/filterwords';
 
 interface Props {
   currentUser: Profile;
@@ -114,7 +115,8 @@ export const DMs: React.FC<Props> = ({ currentUser }) => {
   const sendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || !dmChannel) return;
-    const text = input.trim();
+   const text = censorProfanity(input.trim());
+
     setInput('');
     await supabase.from('messages').insert({
       channel_id: dmChannel.id,
