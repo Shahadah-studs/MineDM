@@ -370,3 +370,99 @@ button.fixed.top-2.translate-x-\[10px\] {
     max-width: 100% !important;
   }
 }
+@media (min-width: 1024px) {
+  button.fixed.top-2.translate-x-\[10px\] {
+    top: 8px !important;
+    left: 330px !important;
+    right: auto !important;
+    transform: none !important;
+  }
+
+  button.fixed.top-2.right-44 {
+    top: 8px !important;
+    left: 515px !important;
+    right: auto !important;
+    transform: none !important;
+  }
+
+  button.fixed.top-2.right-12 {
+    top: 8px !important;
+    left: 635px !important;
+    right: auto !important;
+    transform: none !important;
+  }
+
+  button.fixed.bottom-16.right-4 {
+    right: 256px !important;
+    bottom: 72px !important;
+  }
+
+  button.fixed.bottom-4.right-28 {
+    right: 356px !important;
+    bottom: 72px !important;
+  }
+
+  button.fixed.bottom-4.right-4 {
+    right: 256px !important;
+    bottom: 112px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .h-screen.w-screen.flex {
+    padding-top: 74px !important;
+  }
+
+  button.fixed.top-2.translate-x-\[10px\] {
+    top: 6px !important;
+    left: 6px !important;
+    right: auto !important;
+    transform: none !important;
+    padding: 4px 8px !important;
+    font-size: 10px !important;
+  }
+
+  button.fixed.top-2.right-44 {
+    top: 6px !important;
+    left: 142px !important;
+    right: auto !important;
+    padding: 4px 8px !important;
+    font-size: 10px !important;
+  }
+
+  button.fixed.top-2.right-12 {
+    top: 6px !important;
+    left: auto !important;
+    right: 6px !important;
+    padding: 4px 8px !important;
+    font-size: 10px !important;
+  }
+
+  button.fixed.bottom-16.right-4 {
+    top: 38px !important;
+    bottom: auto !important;
+    left: 6px !important;
+    right: auto !important;
+    padding: 4px 8px !important;
+    font-size: 10px !important;
+  }
+
+  button.fixed.bottom-4.right-28 {
+    top: 38px !important;
+    bottom: auto !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    padding: 4px 8px !important;
+    font-size: 10px !important;
+  }
+
+  button.fixed.bottom-4.right-4 {
+    top: 38px !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: 6px !important;
+    padding: 4px 8px !important;
+    font-size: 10px !important;
+  }
+}
