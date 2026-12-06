@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { supabase, Profile, Channel, Message } from '../lib/supabase';
-import { MessageCircle, Send, X, Users, Crown, Shield, Pickaxe } from 'lucide-react';
 import { censorProfanity } from '../lib/filterwords';
+import { MessageCircle, Send, X, Users, Crown, Shield, Pickaxe } from 'lucide-react';
 
 interface Props {
   currentUser: Profile;
@@ -13,6 +13,8 @@ export const DMs: React.FC<Props> = ({ currentUser }) => {
   const [selectedUser, setSelectedUser] = useState<Profile | null>(null);
   const [dmChannel, setDmChannel] = useState<Channel | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [dmLimit, setDmLimit] = useState(5);
+  const [hasMoreDms, setHasMoreDms] = useState(false);
   const [input, setInput] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -45,9 +47,24 @@ export const DMs: React.FC<Props> = ({ currentUser }) => {
     }
   };
 
+  const fetchDmMessages = async (channelId: string, limitCount = dmLimit) => {
+    const { data } = await supabase
+      .from('messages')
+      .select('*, profiles(*)')
+      .eq('channel_id', channelId)
+      .order('created_at', { ascending: false })
+      .limit(limitCount + 1);
+
+    if (data) {
+      setHasMoreDms(data.length > limitCount);
+      setMessages((data.slice(0, limitCount).reverse() as Message[]) || []);
+    }
+  };
+
   const openConversation = async (target: Profile) => {
     setSelectedUser(target);
     setMessages([]);
+    setDmLimit(5);
     const [u1, u2] = [currentUser.id, target.id].sort();
 
     let { data: existing } = await supabase
@@ -75,12 +92,7 @@ export const DMs: React.FC<Props> = ({ currentUser }) => {
 
     if (existing) {
       setDmChannel(existing);
-      const { data: msgs } = await supabase
-        .from('messages')
-        .select('*, profiles(*)')
-        .eq('channel_id', existing.id)
-        .order('created_at', { ascending: true });
-      setMessages(msgs || []);
+      await fetchDmMessages(existing.id, 5);
     }
   };
 
@@ -92,13 +104,8 @@ export const DMs: React.FC<Props> = ({ currentUser }) => {
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages', filter: `channel_id=eq.${dmChannel.id}` },
-        async (payload) => {
-          const { data: sender } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', payload.new.user_id)
-            .single();
-          setMessages((prev) => [...prev, { ...(payload.new as Message), profiles: sender }]);
+        () => {
+          fetchDmMessages(dmChannel.id, dmLimit);
         }
       )
       .subscribe();
@@ -106,7 +113,7 @@ export const DMs: React.FC<Props> = ({ currentUser }) => {
     return () => {
       supabase.removeChannel(sub);
     };
-  }, [dmChannel]);
+  }, [dmChannel, dmLimit]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -115,8 +122,7 @@ export const DMs: React.FC<Props> = ({ currentUser }) => {
   const sendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || !dmChannel) return;
-   const text = censorProfanity(input.trim());
-
+    const text = censorProfanity(input.trim());
     setInput('');
     await supabase.from('messages').insert({
       channel_id: dmChannel.id,
@@ -192,6 +198,21 @@ export const DMs: React.FC<Props> = ({ currentUser }) => {
               </div>
 
               <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                {selectedUser && hasMoreDms && dmChannel && (
+                  <div className="flex justify-center pb-1">
+                    <button
+                      onClick={() => {
+                        const next = dmLimit + 5;
+                        setDmLimit(next);
+                        fetchDmMessages(dmChannel.id, next);
+                      }}
+                      className="px-3 py-1 bg-[#2b2d31] hover:bg-[#35373c] text-[#dbdee1] text-xs font-bold rounded-full border border-[#1e1f22]"
+                    >
+                      Load Older DMs (+5)
+                    </button>
+                  </div>
+                )}
+
                 {selectedUser &&
                   messages.map((m) => (
                     <div key={m.id} className="flex items-start gap-3">
