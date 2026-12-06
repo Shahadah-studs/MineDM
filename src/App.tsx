@@ -7,6 +7,7 @@ import { Explore } from './components/Explore';
 import { DMs } from './components/dms';
 import { InviteModal } from './components/InviteModal';
 import { ServerActionsMenu, StatusPickerButton } from './components/ChatControls';
+import { censorProfanity } from './lib/filterwords';
 import {
   Hash,
   Volume2,
@@ -192,7 +193,8 @@ export function App() {
     e.preventDefault();
     if ((!newMessage.trim() && !imageUrlInput.trim()) || !activeChannel || !profile) return;
 
-    const content = newMessage.trim() || 'Shared a screenshot';
+   const content = censorProfanity(newMessage.trim() || 'Shared a screenshot');
+
     const imgUrl = imageUrlInput.trim() || null;
     const replyId = replyingTo?.id || null;
 
