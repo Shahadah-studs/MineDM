@@ -1,5 +1,5 @@
 import { LandingPage } from './components/LandingPage';
-
+import { NeoBot } from './components/NeoBot';
 import React, { useEffect, useState, useRef } from 'react';
 import { supabase, Profile, Server, Channel, Message } from './lib/supabase';
 import { AuthScreen } from './components/AuthScreen';
@@ -814,7 +814,8 @@ export function App() {
           selectServer(srv);
         }}
       />
-    <ThemeSwitcher /><CraftingWiki />
+    <ThemeSwitcher /><CraftingWiki /><NeoBot username={profile.username} />
+
 
     </div>
   );
