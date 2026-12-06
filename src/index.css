@@ -34,27 +34,88 @@
 }
 
 /* =========================================================
+   SCROLLABLE SERVER RAIL + DOCKED EXPLORE BUTTON (CSS ONLY)
+   ========================================================= */
+
+/* Make the entire left Server Rail scrollable with a hidden scrollbar */
+.w-\[72px\] {
+  overflow-y: auto !important;
+  scrollbar-width: none;
+  padding-bottom: 64px !important; /* Space at bottom for docked Explore icon */
+}
+.w-\[72px\]::-webkit-scrollbar {
+  display: none;
+}
+
+/* Move the Explore Servers button into the left Server Rail as a Discord-style Compass circle */
+button.fixed.top-2.-translate-x-\[170px\] {
+  top: auto !important;
+  bottom: 12px !important;
+  left: 12px !important;
+  transform: none !important;
+  width: 48px !important;
+  height: 48px !important;
+  padding: 0 !important;
+  border-radius: 24px !important;
+  justify-content: center !important;
+  font-size: 0 !important; /* Hides the text label so only the Compass icon shows */
+  gap: 0 !important;
+  background-color: #313338 !important;
+  color: #3ba55c !important;
+  border: none !important;
+  transition: all 0.15s ease !important;
+}
+
+button.fixed.top-2.-translate-x-\[170px\]:hover {
+  border-radius: 14px !important;
+  background-color: #3ba55c !important;
+  color: #ffffff !important;
+}
+
+button.fixed.top-2.-translate-x-\[170px\] svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+/* Re-center Direct Messages (/dms) button cleanly at the top */
+button.fixed.top-2.translate-x-\[10px\] {
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+
+/* =========================================================
    MOBILE & TABLET RESPONSIVE FIXES (NO OVERLAP)
    ========================================================= */
 @media (max-width: 768px) {
-  /* 1. Give the top bar room so floating Explore/DMs/Invite buttons never overlap */
   .h-screen.w-screen.flex {
     padding-top: 44px;
   }
 
-  /* 2. Reposition floating Explore, DMs, and Invite buttons cleanly into a non-overlapping top strip */
-  button.fixed.top-2.-translate-x-\[170px\] {
-    top: 6px !important;
-    left: 8px !important;
-    transform: none !important;
-    padding: 5px 10px !important;
-    font-size: 11px !important;
+  /* Slim Server Rail on mobile */
+  .w-\[72px\] {
+    width: 52px !important;
+    padding-top: 8px !important;
+    padding-bottom: 54px !important;
   }
 
+  .w-\[72px\] button {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  /* Match Explore icon size & alignment to mobile Server Rail */
+  button.fixed.top-2.-translate-x-\[170px\] {
+    left: 7px !important;
+    bottom: 8px !important;
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  /* Top bar buttons on mobile: DMs on left-center, Invite on right */
   button.fixed.top-2.translate-x-\[10px\] {
     top: 6px !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
+    left: 62px !important;
+    transform: none !important;
     padding: 5px 10px !important;
     font-size: 11px !important;
   }
@@ -66,23 +127,10 @@
     font-size: 11px !important;
   }
 
-  /* 3. Slim down the Server Rail & Channel Sidebar so Chat has full readable space */
-  .w-\[72px\] {
-    width: 52px !important;
-    padding-top: 8px !important;
-    padding-bottom: 8px !important;
-  }
-
-  .w-\[72px\] button {
-    width: 38px !important;
-    height: 38px !important;
-  }
-
   .w-60 {
     width: 145px !important;
   }
 
-  /* 4. Compact bottom-left profile bar on narrow screens */
   .h-\[52px\] {
     padding-left: 4px !important;
     padding-right: 4px !important;
@@ -92,14 +140,12 @@
     padding: 3px !important;
   }
 
-  /* 5. Prevent iOS Safari auto-zoom when tapping chat or modal inputs */
   input,
   select,
   textarea {
     font-size: 16px !important;
   }
 
-  /* 6. Stack DMs & Staff modals vertically on mobile instead of squishing side-by-side */
   .max-w-5xl.h-\[82vh\],
   .max-w-5xl.h-\[85vh\] {
     flex-direction: column !important;
