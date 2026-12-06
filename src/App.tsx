@@ -13,6 +13,7 @@ import { censorProfanity } from './lib/filterwords';
 import { ThemeSwitcher } from './components/ThemeSwitcher';
 import { CraftingWiki } from './components/CraftingWiki';
 import { NotificationsInbox } from './components/NotificationsInbox';
+import { LinkPreviewCard } from './components/LinkPreviewCard';
 
 import {
   Hash,
@@ -602,6 +603,7 @@ export function App() {
                     </div>
 
                     <p className="text-[#dbdee1] text-sm break-words">{renderMessageContent(msg.content)}</p>
+<LinkPreviewCard content={msg.content} />
 
                     {msg.image_url && (
                       <img
