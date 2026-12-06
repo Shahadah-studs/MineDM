@@ -62,7 +62,7 @@ export const UserProfileModal: React.FC<Props> = ({
       >
         {/* Banner */}
         <div
-          className={`h-24 relative ${
+          className={`h-24 relative z-0 ${
             targetProfile.global_role === 'owner'
               ? 'bg-gradient-to-r from-amber-500 via-yellow-500 to-orange-500'
               : 'bg-gradient-to-r from-[#3ba55c] to-[#5865f2]'
@@ -77,12 +77,15 @@ export const UserProfileModal: React.FC<Props> = ({
         </div>
 
         {/* Avatar & Role Badge */}
-        <div className="px-6 pb-6">
+        <div className="px-6 pb-6 relative z-10">
           <div className="-mt-12 mb-3 flex items-end justify-between">
             <img
               src={previewAvatar}
               alt={targetProfile.username}
-              className="w-24 h-24 rounded-2xl border-4 border-[#232428] bg-[#1e1f22] object-cover shadow-lg"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = 'https://mc-heads.net';
+              }}
+              className="w-24 h-24 rounded-2xl border-4 border-[#232428] bg-[#1e1f22] object-cover object-top shadow-lg relative z-10"
             />
             <span
               className={`px-3 py-1 rounded-full text-xs font-extrabold uppercase flex items-center gap-1.5 border ${
