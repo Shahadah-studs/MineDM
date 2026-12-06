@@ -8,6 +8,9 @@ import { DMs } from './components/dms';
 import { InviteModal } from './components/InviteModal';
 import { ServerActionsMenu, StatusPickerButton } from './components/ChatControls';
 import { censorProfanity } from './lib/filterwords';
+import { ThemeSwitcher } from './components/ThemeSwitcher';
+import { CraftingWiki } from './components/CraftingWiki';
+
 import {
   Hash,
   Volume2,
@@ -804,6 +807,8 @@ export function App() {
           selectServer(srv);
         }}
       />
+    <ThemeSwitcher /><CraftingWiki />
+
     </div>
   );
 }
