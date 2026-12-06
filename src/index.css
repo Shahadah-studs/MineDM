@@ -188,3 +188,52 @@ button.fixed.top-2.-translate-x-\[170px\] svg {
     border-bottom: 1px solid #1e1f22 !important;
   }
 }
+
+
+/* Keep pixel SVGs crisp at any size */
+.pixel-art,
+img[src*="favicon.svg"],
+img[src*="neo-bot.svg"] {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Fix LandingPage height so it scrolls smoothly on desktop & mobile */
+.min-h-screen.w-screen.bg-\[\#1e1f22\].overflow-y-auto {
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scroll-behavior: smooth;
+  image-rendering: pixelated;
+  background-image:
+    linear-gradient(to right, rgba(59, 165, 92, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 165, 92, 0.06) 1px, transparent 1px) !important;
+  background-size: 16px 16px !important;
+}
+
+/* Chunky Minecraft-style pixel scrollbar on the Landing Page */
+.min-h-screen.w-screen.bg-\[\#1e1f22\].overflow-y-auto::-webkit-scrollbar {
+  width: 12px;
+}
+
+.min-h-screen.w-screen.bg-\[\#1e1f22\].overflow-y-auto::-webkit-scrollbar-track {
+  background: #141517;
+  border-left: 2px solid #2b2d31;
+}
+
+.min-h-screen.w-screen.bg-\[\#1e1f22\].overflow-y-auto::-webkit-scrollbar-thumb {
+  background: #3ba55c;
+  border: 2px solid #141517;
+  border-radius: 0px !important; /* Sharp pixel edges */
+}
+
+.min-h-screen.w-screen.bg-\[\#1e1f22\].overflow-y-auto::-webkit-scrollbar-thumb:hover {
+  background: #4ade80;
+}
+
+/* Sharp pixel-style borders on Landing Page cards & buttons */
+.min-h-screen.w-screen.bg-\[\#1e1f22\].overflow-y-auto .rounded-2xl {
+  border-radius: 4px !important;
+  box-shadow: 4px 4px 0px #111214 !important;
+}
