@@ -8,6 +8,8 @@ import { UserProfileModal } from './components/UserProfileModal';
 import { Explore } from './components/Explore';
 import { DMs } from './components/dms';
 import { InviteModal } from './components/InviteModal';
+import { KlipyPicker } from './components/KlipyPicker';
+
 import { ServerActionsMenu, StatusPickerButton } from './components/ChatControls';
 import { censorProfanity } from './lib/filterwords';
 import { ThemeSwitcher } from './components/ThemeSwitcher';
@@ -823,6 +825,7 @@ export function App() {
       <NeoBot username={profile.username} />
 <NotificationsInbox currentUser={profile} />
 <DevPortal currentUser={profile} /><OAuth2 currentUser={profile} />
+<KlipyPicker currentUser={profile} activeChannel={activeChannel} />
 
 
     </div>
