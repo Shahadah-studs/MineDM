@@ -631,3 +631,168 @@ button.fixed.top-2.translate-x-\[10px\] {
     font-size: 10px !important;
   }
 }
+@media (min-width: 1024px) {
+  .h-screen.w-screen.flex {
+    padding-top: 42px !important;
+  }
+
+  button.fixed.top-2.translate-x-\[10px\] {
+    top: 7px !important;
+    left: 14px !important;
+    right: auto !important;
+    transform: none !important;
+    padding: 5px 12px !important;
+    font-size: 11px !important;
+  }
+
+  button.fixed.top-2.right-44 {
+    top: 7px !important;
+    left: 186px !important;
+    right: auto !important;
+    transform: none !important;
+    padding: 5px 12px !important;
+    font-size: 11px !important;
+  }
+
+  button.fixed.top-2.right-12 {
+    top: 7px !important;
+    left: 302px !important;
+    right: auto !important;
+    transform: none !important;
+    padding: 5px 12px !important;
+    font-size: 11px !important;
+  }
+
+  button.fixed.bottom-16.right-4 {
+    top: 7px !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: 332px !important;
+    padding: 5px 12px !important;
+    font-size: 11px !important;
+  }
+
+  button.fixed.bottom-4.right-28 {
+    top: 7px !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: 204px !important;
+    padding: 5px 12px !important;
+    font-size: 11px !important;
+  }
+
+  button.fixed.bottom-4.right-4 {
+    top: 7px !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: 112px !important;
+    padding: 5px 12px !important;
+    font-size: 11px !important;
+  }
+
+  button.fixed.bottom-4.left-20 {
+    top: 7px !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: 12px !important;
+    padding: 5px 12px !important;
+    font-size: 11px !important;
+  }
+
+  button.fixed.bottom-20.left-20 {
+    top: auto !important;
+    left: auto !important;
+    right: 292px !important;
+    bottom: 22px !important;
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+    border-radius: 6px !important;
+  }
+
+  .flex-1.bg-\[\#313338\] form input[type="text"] {
+    padding-right: 76px !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  .h-screen.w-screen.flex {
+    padding-top: 66px !important;
+  }
+
+  button.fixed.top-2.translate-x-\[10px\] {
+    top: 5px !important;
+    left: 6px !important;
+    right: auto !important;
+    transform: none !important;
+    padding: 3px 8px !important;
+    font-size: 10px !important;
+  }
+
+  button.fixed.top-2.right-44 {
+    top: 5px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    padding: 3px 8px !important;
+    font-size: 10px !important;
+  }
+
+  button.fixed.top-2.right-12 {
+    top: 5px !important;
+    left: auto !important;
+    right: 6px !important;
+    padding: 3px 8px !important;
+    font-size: 10px !important;
+  }
+
+  button.fixed.bottom-16.right-4 {
+    top: 34px !important;
+    bottom: auto !important;
+    left: 6px !important;
+    right: auto !important;
+    padding: 3px 7px !important;
+    font-size: 10px !important;
+  }
+
+  button.fixed.bottom-4.right-28 {
+    top: 34px !important;
+    bottom: auto !important;
+    left: 82px !important;
+    right: auto !important;
+    transform: none !important;
+    padding: 3px 7px !important;
+    font-size: 10px !important;
+  }
+
+  button.fixed.bottom-4.right-4 {
+    top: 34px !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: 86px !important;
+    padding: 3px 7px !important;
+    font-size: 10px !important;
+  }
+
+  button.fixed.bottom-4.left-20 {
+    top: 34px !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: 6px !important;
+    padding: 3px 7px !important;
+    font-size: 10px !important;
+  }
+
+  button.fixed.bottom-20.left-20 {
+    top: auto !important;
+    left: auto !important;
+    right: 46px !important;
+    bottom: 21px !important;
+    padding: 4px 8px !important;
+    font-size: 10px !important;
+    border-radius: 6px !important;
+  }
+
+  .flex-1.bg-\[\#313338\] form input[type="text"] {
+    padding-right: 64px !important;
+  }
+}
