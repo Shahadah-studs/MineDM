@@ -1,3 +1,4 @@
+import { MarkdownMessage } from './components/MarkdownMessage';
 import { LandingPage } from './components/LandingPage';
 import { NeoBot } from './components/NeoBot';
 import React, { useEffect, useState, useRef } from 'react';
@@ -606,7 +607,8 @@ export function App() {
                       </span>
                     </div>
 
-                    <p className="text-[#dbdee1] text-sm break-words">{renderMessageContent(msg.content)}</p>
+                    <MarkdownMessage content={msg.content} />
+
 <LinkPreviewCard content={msg.content} />
 
                     {msg.image_url && (
