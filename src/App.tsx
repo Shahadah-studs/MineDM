@@ -14,6 +14,8 @@ import { ThemeSwitcher } from './components/ThemeSwitcher';
 import { CraftingWiki } from './components/CraftingWiki';
 import { NotificationsInbox } from './components/NotificationsInbox';
 import { LinkPreviewCard } from './components/LinkPreviewCard';
+import { DevPortal } from './components/DevPortal';
+import { OAuth2 } from './components/OAuth2';
 
 import {
   Hash,
@@ -820,6 +822,7 @@ export function App() {
     <ThemeSwitcher /><CraftingWiki />
       <NeoBot username={profile.username} />
 <NotificationsInbox currentUser={profile} />
+<DevPortal currentUser={profile} /><OAuth2 currentUser={profile} />
 
 
     </div>
