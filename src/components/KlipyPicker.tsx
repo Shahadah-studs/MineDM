@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { supabase, Profile, Channel } from '../lib/supabase';
-import { Sparkles, Search, X, Loader2 } from 'lucide-react';
+import { Sparkles, Search, X, Loader2, AlertCircle } from 'lucide-react';
 
 interface Props {
   currentUser: Profile;
@@ -40,34 +40,60 @@ export const KlipyPicker: React.FC<Props> = ({ currentUser, activeChannel }) => 
   const [query, setQuery] = useState('');
   const [gifs, setGifs] = useState<GifItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string>('');
 
-  const apiKey = import.meta.env.VITE_KLIPY_API_KEY as string | undefined;
+  const apiKey = (import.meta.env.VITE_KLIPY_API_KEY as string | undefined)?.trim();
+
+  // Deep-extract any .gif / .webp URL from KLIPY's item object
+  const findGifUrl = (obj: any): string | null => {
+    if (!obj || typeof obj !== 'object') return null;
+    const direct =
+      obj?.file?.hd?.gif?.url ||
+      obj?.file?.md?.gif?.url ||
+      obj?.file?.sm?.gif?.url ||
+      obj?.file?.xs?.gif?.url ||
+      obj?.file?.hd?.webp?.url ||
+      obj?.file?.md?.webp?.url ||
+      obj?.media_formats?.gif?.url ||
+      obj?.images?.original?.url ||
+      obj?.gif?.url ||
+      obj?.url;
+    if (typeof direct === 'string' && direct.startsWith('http')) return direct;
+
+    for (const val of Object.values(obj)) {
+      if (typeof val === 'string' && val.startsWith('http') && /\.(gif|webp)(\?|$)/i.test(val)) {
+        return val;
+      }
+      if (val && typeof val === 'object') {
+        const nested = findGifUrl(val);
+        if (nested) return nested;
+      }
+    }
+    return null;
+  };
 
   const extractGifList = (rawJson: any): GifItem[] => {
-    const list = rawJson?.data?.data || rawJson?.data || rawJson?.results || [];
+    const list =
+      rawJson?.data?.data ||
+      rawJson?.data?.items ||
+      rawJson?.data ||
+      rawJson?.results ||
+      rawJson?.gifs ||
+      [];
     if (!Array.isArray(list)) return [];
 
     return list
       .map((item: any, idx: number) => {
-        const fullUrl =
-          item?.file?.hd?.gif?.url ||
-          item?.file?.md?.gif?.url ||
-          item?.file?.sm?.gif?.url ||
-          item?.media_formats?.gif?.url ||
-          item?.images?.original?.url ||
-          item?.url;
-
+        const fullUrl = findGifUrl(item);
+        if (!fullUrl) return null;
         const previewUrl =
           item?.file?.sm?.gif?.url ||
           item?.file?.xs?.gif?.url ||
-          item?.media_formats?.tinygif?.url ||
-          item?.images?.fixed_width_small?.url ||
+          item?.file?.sm?.webp?.url ||
           fullUrl;
-
-        if (!fullUrl) return null;
         return {
           id: String(item.id || idx),
-          title: item.title || 'KLIPY GIF',
+          title: item.title || item.slug || 'KLIPY GIF',
           previewUrl,
           fullUrl,
         };
@@ -76,22 +102,41 @@ export const KlipyPicker: React.FC<Props> = ({ currentUser, activeChannel }) => 
   };
 
   const fetchKlipyGifs = async (searchTerm: string) => {
+    setStatusMsg('');
+
     if (!apiKey) {
+      setStatusMsg('Missing VITE_KLIPY_API_KEY in GitHub Actions build. Re-run workflow after adding secret.');
       setGifs(STARTER_MC_GIFS);
       return;
     }
 
     setLoading(true);
     try {
+      const custId = encodeURIComponent(currentUser.id || 'minedm-user');
       const endpoint = searchTerm.trim()
-        ? `https://klipy.com{apiKey}/gifs/search?q=${encodeURIComponent(searchTerm.trim())}&per_page=18`
-        : `https://klipy.com{apiKey}/gifs/trending?per_page=18`;
+        ? `https://klipy.com{apiKey}/gifs/search?q=${encodeURIComponent(
+            searchTerm.trim()
+          )}&customer_id=${custId}&per_page=18`
+        : `https://klipy.com{apiKey}/gifs/trending?customer_id=${custId}&per_page=18`;
 
       const res = await fetch(endpoint);
       const json = await res.json();
+
+      if (!res.ok) {
+        setStatusMsg(`KLIPY API error (${res.status}): ${json?.message || json?.error || 'Check API key'}`);
+        setGifs(STARTER_MC_GIFS);
+        return;
+      }
+
       const parsed = extractGifList(json);
-      setGifs(parsed.length > 0 ? parsed : STARTER_MC_GIFS);
-    } catch {
+      if (parsed.length > 0) {
+        setGifs(parsed);
+      } else {
+        setStatusMsg('KLIPY returned 0 parsable GIFs for this query.');
+        setGifs(STARTER_MC_GIFS);
+      }
+    } catch (err: any) {
+      setStatusMsg(`Network/CORS error calling KLIPY: ${err?.message || 'Failed to fetch'}`);
       setGifs(STARTER_MC_GIFS);
     } finally {
       setLoading(false);
@@ -152,6 +197,13 @@ export const KlipyPicker: React.FC<Props> = ({ currentUser, activeChannel }) => 
                 <X className="w-5 h-5" />
               </button>
             </div>
+
+            {statusMsg && (
+              <div className="px-3 py-2 bg-amber-500/20 border-b border-amber-500/40 text-amber-300 text-[11px] flex items-center gap-1.5">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{statusMsg}</span>
+              </div>
+            )}
 
             <form onSubmit={handleSearch} className="p-3 bg-[#2b2d31] border-b border-[#1e1f22] flex gap-2">
               <div className="flex-1 flex items-center gap-2 bg-[#1e1f22] px-3 py-2 rounded-lg">
@@ -216,7 +268,7 @@ export const KlipyPicker: React.FC<Props> = ({ currentUser, activeChannel }) => 
 
             <div className="px-4 py-1.5 bg-[#1e1f22] text-[10px] text-[#949ba4] flex justify-between items-center">
               <span>Powered by KLIPY</span>
-              <span>Shahadah Studios Elite</span>
+              <span>MineDM</span>
             </div>
           </div>
         </div>
@@ -224,3 +276,4 @@ export const KlipyPicker: React.FC<Props> = ({ currentUser, activeChannel }) => 
     </>
   );
 };
+
