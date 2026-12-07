@@ -11,6 +11,7 @@ import { DMs } from './components/dms';
 import { InviteModal } from './components/InviteModal';
 import { KlipyPicker } from './components/KlipyPicker';
 import { NavDrawer } from './components/NavDrawer';
+import { PresenceTracker } from './components/PresenceTracker';
 import { ServerActionsMenu, StatusPickerButton } from './components/ChatControls';
 import { censorProfanity } from './lib/filterwords';
 import { ThemeSwitcher } from './components/ThemeSwitcher';
@@ -754,6 +755,7 @@ export function App() {
           {members.map((m) => (
             <div
               key={m.id}
+              data-player-id={m.id}
               onClick={() => setViewedProfile(m)}
               className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-[#35373c] group cursor-pointer"
             >
@@ -828,7 +830,8 @@ export function App() {
 <NotificationsInbox currentUser={profile} />
 <DevPortal currentUser={profile} /><OAuth2 currentUser={profile} />
 <KlipyPicker currentUser={profile} activeChannel={activeChannel} />
-<NavDrawer />
+<NavDrawer /><PresenceTracker currentUser={profile} />
+
 
 
     </div>
