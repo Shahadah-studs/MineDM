@@ -44,7 +44,6 @@ export const KlipyPicker: React.FC<Props> = ({ currentUser, activeChannel }) => 
 
   const apiKey = (import.meta.env.VITE_KLIPY_API_KEY as string | undefined)?.trim();
 
-  // Deep-extract any .gif / .webp URL from KLIPY's item object
   const findGifUrl = (obj: any): string | null => {
     if (!obj || typeof obj !== 'object') return null;
     const direct =
@@ -119,7 +118,13 @@ export const KlipyPicker: React.FC<Props> = ({ currentUser, activeChannel }) => 
           )}&customer_id=${custId}&per_page=18`
         : `https://klipy.com{apiKey}/gifs/trending?customer_id=${custId}&per_page=18`;
 
-      const res = await fetch(endpoint);
+      let res: Response;
+      try {
+        res = await fetch(endpoint);
+      } catch {
+        res = await fetch(`https://corsproxy.io{encodeURIComponent(endpoint)}`);
+      }
+
       const json = await res.json();
 
       if (!res.ok) {
@@ -268,7 +273,7 @@ export const KlipyPicker: React.FC<Props> = ({ currentUser, activeChannel }) => 
 
             <div className="px-4 py-1.5 bg-[#1e1f22] text-[10px] text-[#949ba4] flex justify-between items-center">
               <span>Powered by KLIPY</span>
-              <span>MineDM</span>
+              <span>MineDM &bull; DB</span>
             </div>
           </div>
         </div>
@@ -276,4 +281,3 @@ export const KlipyPicker: React.FC<Props> = ({ currentUser, activeChannel }) => 
     </>
   );
 };
-
