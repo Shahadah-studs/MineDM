@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { supabase, Profile } from '../lib/supabase';
-import { X, Crown, Shield, Check, Sparkles, Image as ImageIcon, Flag } from 'lucide-react';
+import { censorProfanity, containsProfanity } from '../lib/filterwords';
+import { X, Crown, Shield, Check, Sparkles, Image as ImageIcon, Flag, User } from 'lucide-react';
 
 interface Props {
   targetProfile: Profile;
@@ -18,6 +19,7 @@ export const UserProfileModal: React.FC<Props> = ({
   onClose,
 }) => {
   const isOwnProfile = targetProfile.id === currentUser.id;
+  const [newUsername, setNewUsername] = useState(targetProfile.username);
   const [mcSkinName, setMcSkinName] = useState(targetProfile.username);
   const [customUrl, setCustomUrl] = useState(targetProfile.avatar_url);
   const [saving, setSaving] = useState(false);
@@ -34,18 +36,36 @@ export const UserProfileModal: React.FC<Props> = ({
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isOwnProfile) return;
+
+    const cleanName = censorProfanity(newUsername.trim().replace(/\s+/g, '_'));
+    if (cleanName.length < 3 || cleanName.length > 24) {
+      alert('Username must be between 3 and 24 characters.');
+      return;
+    }
+    if (containsProfanity(cleanName)) {
+      alert('Please choose an appropriate username.');
+      return;
+    }
+
     setSaving(true);
 
     const { data, error } = await supabase
       .from('profiles')
-      .update({ avatar_url: previewAvatar })
+      .update({
+        username: cleanName,
+        avatar_url: previewAvatar,
+      })
       .eq('id', currentUser.id)
       .select()
       .single();
 
     setSaving(false);
     if (error) {
-      alert(error.message);
+      if (error.message.toLowerCase().includes('unique')) {
+        alert('That username is already taken by another player!');
+      } else {
+        alert(error.message);
+      }
       return;
     }
     if (data) {
@@ -57,12 +77,12 @@ export const UserProfileModal: React.FC<Props> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={onClose}>
       <div
-        className="bg-[#232428] w-full max-w-md rounded-xl overflow-hidden border border-[#1e1f22] shadow-2xl"
+        className="bg-[#232428] w-full max-w-md rounded-xl overflow-hidden border border-[#1e1f22] shadow-2xl max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Banner */}
         <div
-          className={`h-24 relative z-0 ${
+          className={`h-24 relative z-0 shrink-0 ${
             targetProfile.global_role === 'owner'
               ? 'bg-gradient-to-r from-amber-500 via-yellow-500 to-orange-500'
               : 'bg-gradient-to-r from-[#3ba55c] to-[#5865f2]'
@@ -77,7 +97,7 @@ export const UserProfileModal: React.FC<Props> = ({
         </div>
 
         {/* Avatar & Role Badge */}
-        <div className="px-6 pb-6 relative z-10">
+        <div className="px-6 pb-6 relative z-10 overflow-y-auto">
           <div className="-mt-12 mb-3 flex items-end justify-between">
             <img
               src={previewAvatar}
@@ -129,9 +149,27 @@ export const UserProfileModal: React.FC<Props> = ({
             </div>
           )}
 
-          {/* If Viewing Own Profile: Show PFP Customizer */}
+          {/* If Viewing Own Profile: Edit Username & PFP */}
           {isOwnProfile && (
             <form onSubmit={handleSave} className="space-y-4 bg-[#2b2d31] p-4 rounded-lg border border-[#1e1f22]">
+              <div>
+                <label className="block text-xs font-bold uppercase text-[#b5bac1] mb-1">
+                  Display / Minecraft Username
+                </label>
+                <div className="flex items-center gap-2 bg-[#1e1f22] px-3 py-2 rounded border border-black/30">
+                  <User className="w-4 h-4 text-[#949ba4] shrink-0" />
+                  <input
+                    type="text"
+                    required
+                    maxLength={24}
+                    value={newUsername}
+                    onChange={(e) => setNewUsername(e.target.value)}
+                    placeholder="Choose your MineDM username"
+                    className="w-full bg-transparent text-white text-sm focus:outline-none"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-bold uppercase text-[#b5bac1] mb-1">
                   Minecraft Skin Head (Enter Any IGN)
@@ -156,7 +194,7 @@ export const UserProfileModal: React.FC<Props> = ({
 
               <div>
                 <label className="block text-xs font-bold uppercase text-[#b5bac1] mb-1">
-                  Or Custom Image URL
+                  Or Custom Avatar URL
                 </label>
                 <div className="flex items-center gap-2 bg-[#1e1f22] px-3 py-2 rounded border border-black/30">
                   <ImageIcon className="w-4 h-4 text-[#949ba4] shrink-0" />
@@ -173,10 +211,10 @@ export const UserProfileModal: React.FC<Props> = ({
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full bg-[#3ba55c] hover:bg-[#2d7d46] text-white font-bold py-2 rounded text-sm flex items-center justify-center gap-1.5 transition"
+                className="w-full bg-[#3ba55c] hover:bg-[#2d7d46] text-white font-bold py-2.5 rounded text-sm flex items-center justify-center gap-1.5 transition"
               >
                 <Check className="w-4 h-4" />
-                {saving ? 'Saving PFP...' : 'Save Profile Picture'}
+                {saving ? 'Saving Profile...' : 'Save Profile Changes'}
               </button>
             </form>
           )}
